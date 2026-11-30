@@ -15,8 +15,8 @@ import { useAuth } from "../context/AuthContext";
 import { useCurrency, EXCHANGE_RATES } from "../context/CurrencyContext";
 import { useTheme } from "../context/ThemeContext";
 import { useOrders, getSavedCustomerInfo, saveCustomerInfo } from "../context/OrdersContext";
+import { useSiteConfig } from "../context/SiteConfigContext";
 import GoogleMapPicker from "./GoogleMapPicker";
-import { BUSINESS } from "../App";
 
 export default function CheckoutModal({ isOpen, onClose, onOrderSuccess }) {
   const { cart, subtotalUsd, clearCart } = useCart();
@@ -24,6 +24,7 @@ export default function CheckoutModal({ isOpen, onClose, onOrderSuccess }) {
   const { currency, setCurrency, formatPrice } = useCurrency();
   const { isDark } = useTheme();
   const { addUserOrder } = useOrders();
+  const { business } = useSiteConfig();
 
   // Lock body scroll when checkout modal is open
   useEffect(() => {
@@ -37,7 +38,7 @@ export default function CheckoutModal({ isOpen, onClose, onOrderSuccess }) {
     };
   }, [isOpen]);
 
-  const deliveryFeeUsd = BUSINESS.delivery_fee_usd;
+  const deliveryFeeUsd = Number(business?.delivery_fee_usd ?? 2.5);
   const totalUsd = subtotalUsd + deliveryFeeUsd;
 
   const savedCustomer = getSavedCustomerInfo();
@@ -96,7 +97,7 @@ export default function CheckoutModal({ isOpen, onClose, onOrderSuccess }) {
     setLoading(true);
 
     const orderPayload = {
-      business_id: BUSINESS?.id || 1,
+      business_id: business?.id || 1,
       user_id: user ? user.id : null,
       customer_name: customerName.trim(),
       customer_phone: customerPhone.trim(),
@@ -179,7 +180,7 @@ export default function CheckoutModal({ isOpen, onClose, onOrderSuccess }) {
               <p
                 className={`text-xs mt-0.5 ${isDark ? "text-zinc-400" : "text-zinc-500"}`}
               >
-                {BUSINESS?.name || "Smash & Dog Club"}
+                {business?.name || "Tu Negocio"}
               </p>
             </div>
             <button

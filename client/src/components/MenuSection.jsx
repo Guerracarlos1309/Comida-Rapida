@@ -1,37 +1,51 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { motion } from 'framer-motion';
-import { Plus } from 'lucide-react';
+import { Plus, UtensilsCrossed } from 'lucide-react';
+import { io } from 'socket.io-client';
 import { useCurrency } from '../context/CurrencyContext';
 import { useTheme } from '../context/ThemeContext';
-import ItemModal from './ItemModal';
-import { BUSINESS } from '../App';
 
 export default function MenuSection({ onSelectItem }) {
   const { formatPrice } = useCurrency();
   const { isDark } = useTheme();
-  const [categories, setCategories] = useState(['Todos', 'Perros Calientes', 'Bebidas']);
+  const [categories, setCategories] = useState(['Todos']);
   const [activeCategory, setActiveCategory] = useState('Todos');
   const [menuItems, setMenuItems] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    fetchMenu();
-  }, [activeCategory]);
-
-  const fetchMenu = async () => {
-    setLoading(true);
+  const fetchMenu = useCallback(async () => {
     try {
-      const slug = BUSINESS.slug;
-      const catParam = activeCategory !== 'Todos' ? `&category=${encodeURIComponent(activeCategory)}` : '';
-      const res = await fetch(`/api/menu?business_slug=${slug}${catParam}`);
+      const catParam = activeCategory !== 'Todos' ? `?category=${encodeURIComponent(activeCategory)}` : '';
+      const res = await fetch(`/api/menu${catParam}`);
       const data = await res.json();
-      if (data.items) setMenuItems(data.items);
+      if (Array.isArray(data.categories)) {
+        setCategories(data.categories);
+        if (activeCategory !== 'Todos' && !data.categories.includes(activeCategory)) {
+          setActiveCategory('Todos');
+        }
+      }
+      if (Array.isArray(data.items)) setMenuItems(data.items);
     } catch (err) {
       console.error(err);
     } finally {
       setLoading(false);
     }
-  };
+  }, [activeCategory]);
+
+  useEffect(() => {
+    setLoading(true);
+    fetchMenu();
+  }, [fetchMenu]);
+
+  useEffect(() => {
+    const socket = io('/');
+    socket.on('menu_updated', () => {
+      fetchMenu();
+    });
+    return () => {
+      socket.disconnect();
+    };
+  }, [fetchMenu]);
 
   return (
     <section id="menu" className="py-6 sm:py-12 relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -64,7 +78,11 @@ export default function MenuSection({ onSelectItem }) {
                 }`}
               >
                 {cat === 'Perros Calientes' && <span>🌭</span>}
+                {cat === 'Hamburguesas' && <span>🍔</span>}
+                {cat === 'Pizzas' && <span>🍕</span>}
                 {cat === 'Bebidas' && <span>🥤</span>}
+                {cat === 'Combos' && <span>💥</span>}
+                {cat === 'Postres' && <span>🍰</span>}
                 <span>{cat}</span>
               </button>
             );
@@ -80,6 +98,13 @@ export default function MenuSection({ onSelectItem }) {
               isDark ? 'bg-zinc-900/60 border-zinc-800' : 'bg-zinc-100 border-zinc-200'
             }`} />
           ))}
+        </div>
+      ) : menuItems.length === 0 ? (
+        <div className={`text-center py-14 rounded-3xl border ${
+          isDark ? 'bg-zinc-950/80 border-zinc-800 text-zinc-400' : 'bg-white border-zinc-200 text-zinc-600'
+        }`}>
+          <UtensilsCrossed className="w-10 h-10 mx-auto mb-2 text-orange-500 opacity-80" />
+          <p className="text-sm font-bold">No hay productos disponibles en esta categoría por ahora.</p>
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">

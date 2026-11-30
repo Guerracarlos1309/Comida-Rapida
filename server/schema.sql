@@ -47,13 +47,36 @@ CREATE TABLE IF NOT EXISTS menu_items (
     id SERIAL PRIMARY KEY,
     business_id INT REFERENCES businesses(id) ON DELETE CASCADE,
     category_id INT REFERENCES categories(id) ON DELETE CASCADE,
+    category VARCHAR(80) NOT NULL DEFAULT 'General',
     name VARCHAR(120) NOT NULL,
     description TEXT,
     price_usd NUMERIC(10,2) NOT NULL,
     image_url TEXT,
     badge VARCHAR(50), -- e.g. '🔥 MÁS VENDIDO', '💥 COMBO', '🌟 RECOMENDADO'
     is_available BOOLEAN DEFAULT TRUE,
-    options JSONB DEFAULT '[]'::jsonb -- Customization options (pan, salsas, toppin, etc)
+    options JSONB DEFAULT '[]'::jsonb, -- Customization options (pan, salsas, toppin, etc)
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+
+-- 4b. Table: Global Site Settings
+CREATE TABLE IF NOT EXISTS site_settings (
+    id INT PRIMARY KEY DEFAULT 1,
+    business_name VARCHAR(120) NOT NULL DEFAULT 'Tavos Hot-Dogs',
+    tagline VARCHAR(255),
+    hero_title VARCHAR(150),
+    hero_highlight VARCHAR(150),
+    hero_subtitle TEXT,
+    hero_image_url TEXT,
+    logo_url TEXT,
+    phone VARCHAR(40),
+    whatsapp_number VARCHAR(40),
+    address TEXT,
+    schedule_text VARCHAR(200),
+    delivery_fee_usd NUMERIC(10,2) DEFAULT 2.50,
+    background_preset VARCHAR(60) DEFAULT 'navy-electric',
+    custom_background_url TEXT DEFAULT '',
+    background_overlay_opacity NUMERIC(3,2) DEFAULT 0.72,
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
 
 -- 5. Table: Orders

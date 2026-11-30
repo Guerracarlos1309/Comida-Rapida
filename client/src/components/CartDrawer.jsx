@@ -4,12 +4,13 @@ import { X, ShoppingBag, Trash2, Plus, Minus, ArrowRight, Edit3, Copy } from 'lu
 import { useCart } from '../context/CartContext';
 import { useCurrency } from '../context/CurrencyContext';
 import { useTheme } from '../context/ThemeContext';
-import { BUSINESS } from '../App';
+import { useSiteConfig } from '../context/SiteConfigContext';
 
 export default function CartDrawer({ onProceedToCheckout, onEditCartItem, onDuplicateCartItem }) {
   const { cart, isCartOpen, setIsCartOpen, removeFromCart, updateQuantity, subtotalUsd } = useCart();
   const { formatPrice, currency, EXCHANGE_RATES } = useCurrency();
   const { isDark } = useTheme();
+  const { business } = useSiteConfig();
 
   // Lock body scroll when drawer is open
   useEffect(() => {
@@ -23,7 +24,7 @@ export default function CartDrawer({ onProceedToCheckout, onEditCartItem, onDupl
     };
   }, [isCartOpen]);
 
-  const deliveryFeeUsd = BUSINESS.delivery_fee_usd;
+  const deliveryFeeUsd = Number(business?.delivery_fee_usd ?? 2.5);
   const totalUsd = subtotalUsd + (cart.length > 0 ? deliveryFeeUsd : 0);
 
   if (!isCartOpen) return null;
@@ -89,7 +90,7 @@ export default function CartDrawer({ onProceedToCheckout, onEditCartItem, onDupl
                   </div>
                   <h4 className={`text-base font-black ${isDark ? 'text-white' : 'text-zinc-900'}`}>Tu carrito está vacío</h4>
                   <p className={`text-xs max-w-xs mx-auto ${isDark ? 'text-zinc-400' : 'text-zinc-500'}`}>
-                    Selecciona un delicioso perro caliente del menú para continuar.
+                    Selecciona tus productos favoritos del menú para continuar.
                   </p>
                 </div>
               ) : (

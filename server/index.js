@@ -10,8 +10,10 @@ dotenv.config();
 const { initDb } = require('./db');
 const authRoutes = require('./routes/auth');
 const businessRoutes = require('./routes/businesses');
-const menuRoutes = require('./routes/menu');
+const menuRoutesFactory = require('./routes/menu');
 const orderRoutesFactory = require('./routes/orders');
+const settingsRoutesFactory = require('./routes/settings');
+const uploadRoutes = require('./routes/upload');
 
 const app = express();
 const server = http.createServer(app);
@@ -26,7 +28,8 @@ const io = new Server(server, {
 
 // Middleware
 app.use(cors());
-app.use(express.json());
+app.use(express.json({ limit: '10mb' }));
+app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
 // Initialize Database connection
 initDb();
@@ -48,8 +51,10 @@ io.on('connection', (socket) => {
 // API Routes
 app.use('/api/auth', authRoutes);
 app.use('/api/businesses', businessRoutes);
-app.use('/api/menu', menuRoutes);
+app.use('/api/menu', menuRoutesFactory(io));
 app.use('/api/orders', orderRoutesFactory(io));
+app.use('/api/settings', settingsRoutesFactory(io));
+app.use('/api/upload', uploadRoutes);
 
 // Serve static assets from client dist if built
 const clientDistPath = path.join(__dirname, '../client/dist');

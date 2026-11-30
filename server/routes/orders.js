@@ -3,7 +3,8 @@ const router = express.Router();
 const { query, EXCHANGE_RATES } = require('../db');
 
 // Helper to format WhatsApp message text
-function generateWhatsAppMessage(order, businessPhone = '573001234567') {
+function generateWhatsAppMessage(order, businessPhone = '584247842726', businessName = 'Pedido Online') {
+  const cleanPhone = String(businessPhone || '584247842726').replace(/[^\d]/g, '') || '584247842726';
   const itemsText = order.items.map((item, idx) => {
     let optsText = '';
     const detailsArr = [];
@@ -29,7 +30,7 @@ function generateWhatsAppMessage(order, businessPhone = '573001234567') {
   const symbol = order.currency === 'COP' ? 'COP $' : (order.currency === 'VES' ? 'Bs.' : '$');
 
   const text = 
-`🍔 *NUEVO PEDIDO DE COMIDA RÁPIDA* 🌭
+`🍔 *NUEVO PEDIDO — ${String(businessName || 'ONLINE').toUpperCase()}* 🌭
 *Código:* #${order.order_code}
 *Fecha:* ${new Date().toLocaleString('es-CO')}
 
@@ -54,7 +55,7 @@ ${itemsText}
 
   return {
     raw_text: text,
-    whatsapp_url: `https://wa.me/${businessPhone}?text=${encodeURIComponent(text)}`
+    whatsapp_url: `https://wa.me/${cleanPhone}?text=${encodeURIComponent(text)}`
   };
 }
 
@@ -153,8 +154,19 @@ module.exports = function(io) {
 
       createdOrder = normalizeOrderRecord(createdOrder);
 
+      // Fetch configured business contact info for WhatsApp message
+      let businessPhone = '584247842726';
+      let businessName = 'Pedido Online';
+      try {
+        const settingsRows = await query('SELECT whatsapp_number, business_name FROM site_settings WHERE id = 1');
+        if (settingsRows && settingsRows[0]) {
+          businessPhone = settingsRows[0].whatsapp_number || businessPhone;
+          businessName = settingsRows[0].business_name || businessName;
+        }
+      } catch {}
+
       // Get WhatsApp payload
-      const whatsapp = generateWhatsAppMessage(createdOrder);
+      const whatsapp = generateWhatsAppMessage(createdOrder, businessPhone, businessName);
       createdOrder.whatsapp = whatsapp;
 
       // Broadcast real-time event to Admin Kitchen Dashboard via Socket.io
@@ -201,9 +213,19 @@ module.exports = function(io) {
 
       const orders = await query(sql, params);
       
+      let businessPhone = '584247842726';
+      let businessName = 'Pedido Online';
+      try {
+        const settingsRows = await query('SELECT whatsapp_number, business_name FROM site_settings WHERE id = 1');
+        if (settingsRows && settingsRows[0]) {
+          businessPhone = settingsRows[0].whatsapp_number || businessPhone;
+          businessName = settingsRows[0].business_name || businessName;
+        }
+      } catch {}
+
       const parsedOrders = orders.map(o => {
         const normalized = normalizeOrderRecord(o);
-        normalized.whatsapp = generateWhatsAppMessage(normalized);
+        normalized.whatsapp = generateWhatsAppMessage(normalized, businessPhone, businessName);
         return normalized;
       });
 

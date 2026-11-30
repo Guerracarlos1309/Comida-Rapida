@@ -4,6 +4,7 @@ import { CartProvider, useCart } from "./context/CartContext";
 import { CurrencyProvider, useCurrency } from "./context/CurrencyContext";
 import { ThemeProvider, useTheme } from "./context/ThemeContext";
 import { OrdersProvider, useOrders } from "./context/OrdersContext";
+import { SiteConfigProvider, useSiteConfig } from "./context/SiteConfigContext";
 import { ShoppingBag } from "lucide-react";
 
 import Navbar from "./components/Navbar";
@@ -19,23 +20,9 @@ import AdminAlertToasts from "./components/AdminAlertToasts";
 import AdminDashboard from "./components/AdminDashboard";
 import Footer from "./components/Footer";
 
-// Single business config — each business will have its own independent page
-export const BUSINESS = {
-  id: 1,
-  name: "Tavos Hot-Dogs",
-  slug: "tavos-hot",
-  tagline: "Los mejores Perros calientes del municipio Andrés Bello",
-  description: "Especialistas en Perros calientes cargados con todo.",
-  logo_url: "/images/hotdog_hero.png",
-  banner_url: "/images/hotdog_hero.png",
-  phone: "+58 424 784 2726",
-  address: "Calle 100 #15-24, Zona Gourmet",
-  rating: 4.9,
-  delivery_fee_usd: 2.5,
-};
-
 function MainApp() {
   const { isDark } = useTheme();
+  const { settings, activePreset, isCustomBg } = useSiteConfig();
   const { totalItemsCount, subtotalUsd, isCartOpen, setIsCartOpen } = useCart();
   const { formatPrice } = useCurrency();
   const { isMyOrdersOpen, setIsMyOrdersOpen } = useOrders();
@@ -58,9 +45,24 @@ function MainApp() {
     setActiveTrackerOrder(order);
   };
 
+  const wrapperBackgroundStyle = isCustomBg
+    ? {
+        backgroundImage: `linear-gradient(rgba(10, 14, 24, ${
+          settings.background_overlay_opacity ?? 0.72
+        }), rgba(10, 14, 24, ${
+          settings.background_overlay_opacity ?? 0.72
+        })), url(${settings.custom_background_url})`,
+        backgroundSize: "cover",
+        backgroundPosition: "center",
+        backgroundAttachment: "fixed",
+      }
+    : {
+        background: activePreset?.pageBackground,
+      };
+
   return (
     <div
-      style={isDark ? { backgroundColor: '#0e1628' } : { backgroundColor: '#eef4fb', color: '#0a1628' }}
+      style={wrapperBackgroundStyle}
       className={`min-h-screen flex flex-col justify-between selection:bg-sky-400 selection:text-white transition-colors duration-300 ${
         isDark ? "text-slate-100" : "text-[#0a1628]"
       }`}
@@ -175,16 +177,18 @@ function MainApp() {
 
 export default function App() {
   return (
-    <ThemeProvider>
-      <AuthProvider>
-        <OrdersProvider>
-          <CurrencyProvider>
-            <CartProvider>
-              <MainApp />
-            </CartProvider>
-          </CurrencyProvider>
-        </OrdersProvider>
-      </AuthProvider>
-    </ThemeProvider>
+    <SiteConfigProvider>
+      <ThemeProvider>
+        <AuthProvider>
+          <OrdersProvider>
+            <CurrencyProvider>
+              <CartProvider>
+                <MainApp />
+              </CartProvider>
+            </CurrencyProvider>
+          </OrdersProvider>
+        </AuthProvider>
+      </ThemeProvider>
+    </SiteConfigProvider>
   );
 }

@@ -11,11 +11,12 @@ import {
 } from "lucide-react";
 import { useCurrency } from "../context/CurrencyContext";
 import { useTheme } from "../context/ThemeContext";
-import { BUSINESS } from "../App";
+import { useSiteConfig } from "../context/SiteConfigContext";
 
 export default function Hero({ onExploreMenu }) {
   const { currency } = useCurrency();
   const { isDark } = useTheme();
+  const { settings, business } = useSiteConfig();
 
   return (
     <div className="relative overflow-hidden pt-4 pb-8 sm:pt-10 sm:pb-16 transition-colors duration-300">
@@ -64,8 +65,10 @@ export default function Hero({ onExploreMenu }) {
                 isDark ? "text-white" : "text-zinc-900"
               }`}
             >
-              Perros Calientes{" "}
-              <span className="gradient-text-orange">Especiales</span>
+              {settings.hero_title || "Sabores Especiales"}{" "}
+              <span className="gradient-text-orange">
+                {settings.hero_highlight || "Directo a tu Puerta"}
+              </span>
             </h1>
 
             <p
@@ -73,13 +76,8 @@ export default function Hero({ onExploreMenu }) {
                 isDark ? "text-zinc-300" : "text-zinc-600"
               }`}
             >
-              Pide delivery rápido y fácil. Guarda tu dirección con{" "}
-              <strong className={isDark ? "text-white" : "text-zinc-900"}>
-                Google Maps
-              </strong>
-              , elige tu moneda (
-              <strong className="text-amber-500">USD $, COP $, Bs. VES</strong>)
-              y recibe confirmación directa en el local.
+              {settings.hero_subtitle ||
+                "Pide delivery rápido y fácil. Marca tu dirección en Google Maps, elige tu moneda (USD $, COP $, Bs. VES) y recibe confirmación directa en cocina."}
             </p>
 
             {/* Feature Pills */}
@@ -172,25 +170,25 @@ export default function Hero({ onExploreMenu }) {
               >
                 <div className="relative h-72 sm:h-80 w-full rounded-2xl overflow-hidden group">
                   <img
-                    src="/images/hotdog_hero.png"
-                    alt="Perros Calientes Especiales"
+                    src={settings.hero_image_url || "/images/hotdog_hero.png"}
+                    alt={business.name}
                     className="w-full h-full object-cover group-hover:scale-105 transition duration-700"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent" />
 
                   <div className="absolute top-4 left-4 bg-black/80 backdrop-blur-md px-3 py-1.5 rounded-xl border border-amber-500/40 text-amber-300 font-black text-xs flex items-center gap-1.5 shadow-lg">
                     <Sparkles className="w-4 h-4 text-amber-400 animate-spin" />
-                    <span>{BUSINESS.name}</span>
+                    <span>{business.name}</span>
                   </div>
 
                   <div className="absolute bottom-4 left-4 right-4 bg-black/85 backdrop-blur-md p-3.5 rounded-2xl border border-zinc-800">
                     <div className="flex items-center justify-between">
                       <div>
                         <span className="text-xs font-bold text-white block">
-                          {BUSINESS.name}
+                          {business.name}
                         </span>
                         <span className="text-[10px] text-zinc-300">
-                          {BUSINESS.tagline}
+                          {business.tagline}
                         </span>
                       </div>
                     </div>
@@ -205,25 +203,25 @@ export default function Hero({ onExploreMenu }) {
                   repeat: Infinity,
                   ease: "easeInOut",
                 }}
-                className={`absolute -bottom-6 -left-6 border p-3 rounded-2xl shadow-xl flex items-center gap-3 max-w-[230px] ${
+                className={`absolute -bottom-6 -left-6 border p-3 rounded-2xl shadow-xl flex items-center gap-3 max-w-[240px] ${
                   isDark
                     ? "bg-zinc-900 border-orange-500/40"
                     : "bg-white border-orange-300"
                 }`}
               >
                 <img
-                  src="/images/hotdog_hero.png"
-                  alt="Hot Dog"
+                  src={business.logo_url || settings.hero_image_url || "/images/hotdog_hero.png"}
+                  alt={business.name}
                   className="w-12 h-12 rounded-xl object-cover"
                 />
                 <div>
                   <span
                     className={`text-xs font-black block ${isDark ? "text-white" : "text-zinc-900"}`}
                   >
-                    Perro Colombiano
+                    Pedidos Automáticos
                   </span>
                   <span className="text-[10px] text-amber-500 font-bold">
-                    $5.50 USD / COP $22.000
+                    Personaliza y pide al instante
                   </span>
                 </div>
               </motion.div>
@@ -236,8 +234,8 @@ export default function Hero({ onExploreMenu }) {
               className={`rounded-2xl overflow-hidden h-36 border shadow ${isDark ? "border-zinc-800" : "border-zinc-200"}`}
             >
               <img
-                src="/images/burger_hero.png"
-                alt="Burger"
+                src={settings.hero_image_url || "/images/hotdog_hero.png"}
+                alt={business.name}
                 className="w-full h-full object-cover"
               />
             </div>
@@ -245,8 +243,8 @@ export default function Hero({ onExploreMenu }) {
               className={`rounded-2xl overflow-hidden h-36 border shadow ${isDark ? "border-zinc-800" : "border-zinc-200"}`}
             >
               <img
-                src="/images/hotdog_hero.png"
-                alt="Hot Dog"
+                src="/images/combo_hero.png"
+                alt="Especialidad"
                 className="w-full h-full object-cover"
               />
             </div>

@@ -1,10 +1,11 @@
 import React from 'react';
 import { UtensilsCrossed, Heart, MapPin, Phone, Clock } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
-import { BUSINESS } from '../App';
+import { useSiteConfig } from '../context/SiteConfigContext';
 
 export default function Footer() {
   const { isDark } = useTheme();
+  const { business, settings } = useSiteConfig();
 
   return (
     <footer className={`border-t py-12 relative z-10 mt-16 transition-colors duration-300 ${
@@ -16,13 +17,17 @@ export default function Footer() {
           {/* Col 1: Brand Info */}
           <div className="space-y-3">
             <div className="flex items-center gap-2">
-              <div className="w-9 h-9 rounded-xl bg-orange-600 text-white flex items-center justify-center font-black shadow-md">
-                <UtensilsCrossed className="w-5 h-5" />
+              <div className="w-9 h-9 rounded-xl bg-orange-600 text-white flex items-center justify-center font-black shadow-md overflow-hidden">
+                {business.logo_url ? (
+                  <img src={business.logo_url} alt={business.name} className="w-full h-full object-cover" />
+                ) : (
+                  <UtensilsCrossed className="w-5 h-5" />
+                )}
               </div>
-              <span className={`font-black text-lg ${isDark ? 'text-white' : 'text-zinc-900'}`}>FAST FOOD ONLINE</span>
+              <span className={`font-black text-lg ${isDark ? 'text-white' : 'text-zinc-900'}`}>{business.name}</span>
             </div>
             <p className={`text-xs leading-relaxed ${isDark ? 'text-zinc-400' : 'text-zinc-600'}`}>
-              Sistema de Pedidos Online y Delivery Directo para Perros Calientes Especiales.
+              {business.tagline || 'Sistema de Pedidos Online y Delivery Directo adaptable para todo negocio de comida.'}
             </p>
           </div>
 
@@ -34,15 +39,15 @@ export default function Footer() {
             <ul className="space-y-2 text-xs">
               <li className="flex items-center gap-2">
                 <MapPin className="w-4 h-4 text-orange-500 flex-shrink-0" />
-                <span>{BUSINESS.address}</span>
+                <span>{business.address}</span>
               </li>
               <li className="flex items-center gap-2">
                 <Phone className="w-4 h-4 text-orange-500 flex-shrink-0" />
-                <span>{BUSINESS.phone}</span>
+                <span>{business.phone}</span>
               </li>
               <li className="flex items-center gap-2">
                 <Clock className="w-4 h-4 text-amber-500 flex-shrink-0" />
-                <span>Abiertos todos los días: 5:00 PM - 1:00 AM</span>
+                <span>{settings.schedule_text || 'Abiertos todos los días'}</span>
               </li>
             </ul>
           </div>
@@ -92,9 +97,9 @@ export default function Footer() {
         <div className={`pt-8 border-t text-center text-xs flex flex-col sm:flex-row items-center justify-between gap-2 ${
           isDark ? 'border-zinc-900 text-zinc-500' : 'border-zinc-200 text-zinc-500'
         }`}>
-          <span>&copy; 2026 Fast Food Delivery System. Todos los derechos reservados.</span>
+          <span>&copy; 2026 {business.name}. Todos los derechos reservados.</span>
           <span className="flex items-center gap-1">
-            Diseñado con <Heart className="w-3.5 h-3.5 text-red-500 fill-red-500" /> para Perros Calientes
+            Diseñado con <Heart className="w-3.5 h-3.5 text-red-500 fill-red-500" /> para todo tipo de comida rápida
           </span>
         </div>
 

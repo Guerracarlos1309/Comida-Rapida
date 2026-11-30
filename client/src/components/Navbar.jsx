@@ -5,7 +5,7 @@ import { useAuth } from '../context/AuthContext';
 import { useCurrency, EXCHANGE_RATES } from '../context/CurrencyContext';
 import { useTheme } from '../context/ThemeContext';
 import { useOrders } from '../context/OrdersContext';
-import { BUSINESS } from '../App';
+import { useSiteConfig } from '../context/SiteConfigContext';
 
 export default function Navbar({ viewMode, setViewMode }) {
   const { totalItemsCount, setIsCartOpen } = useCart();
@@ -13,6 +13,7 @@ export default function Navbar({ viewMode, setViewMode }) {
   const { currency, setCurrency } = useCurrency();
   const { isDark, toggleTheme } = useTheme();
   const { myOrders, activeUserOrdersCount, setIsMyOrdersOpen, pendingOrdersCount } = useOrders();
+  const { business } = useSiteConfig();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   return (
@@ -29,14 +30,18 @@ export default function Navbar({ viewMode, setViewMode }) {
           className="flex items-center gap-2 cursor-pointer flex-shrink-0" 
           onClick={() => { setViewMode('menu'); setMobileMenuOpen(false); }}
         >
-          <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-gradient-to-tr from-orange-600 to-amber-400 flex items-center justify-center shadow-lg shadow-orange-600/30 border border-orange-400/40">
-            <UtensilsCrossed className="w-5 h-5 sm:w-6 sm:h-6 text-black" />
+          <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-gradient-to-tr from-orange-600 to-amber-400 flex items-center justify-center shadow-lg shadow-orange-600/30 border border-orange-400/40 overflow-hidden">
+            {business.logo_url ? (
+              <img src={business.logo_url} alt={business.name} className="w-full h-full object-cover" />
+            ) : (
+              <UtensilsCrossed className="w-5 h-5 sm:w-6 sm:h-6 text-black" />
+            )}
           </div>
           <div className="min-w-0">
             <span className={`text-xs sm:text-lg font-black tracking-tight flex items-center gap-1 leading-none ${
               isDark ? 'text-white' : 'text-zinc-900'
             }`}>
-              {BUSINESS.name} <span className="hidden sm:inline-flex text-[9px] sm:text-xs bg-orange-500/20 text-orange-500 border border-orange-500/30 px-1.5 py-0.5 rounded-full font-extrabold">ONLINE</span>
+              {business.name} <span className="hidden sm:inline-flex text-[9px] sm:text-xs bg-orange-500/20 text-orange-500 border border-orange-500/30 px-1.5 py-0.5 rounded-full font-extrabold">ONLINE</span>
             </span>
             <span className={`hidden sm:block text-[11px] -mt-0.5 font-medium ${
               isDark ? 'text-zinc-400' : 'text-zinc-500'

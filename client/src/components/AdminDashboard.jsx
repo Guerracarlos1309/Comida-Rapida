@@ -1,14 +1,17 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { ChefHat, Clock, Bike, CheckCircle2, MapPin, BellRing, Volume2, VolumeX, ExternalLink, RefreshCw, Search, XCircle } from 'lucide-react';
+import { ChefHat, Clock, Bike, CheckCircle2, MapPin, BellRing, Volume2, VolumeX, ExternalLink, RefreshCw, Search, XCircle, Layers, Palette } from 'lucide-react';
 import { useCurrency } from '../context/CurrencyContext';
 import { useTheme } from '../context/ThemeContext';
 import { useOrders } from '../context/OrdersContext';
-import { BUSINESS } from '../App';
+import { useSiteConfig } from '../context/SiteConfigContext';
+import AdminCatalogManager from './AdminCatalogManager';
+import AdminAppearanceManager from './AdminAppearanceManager';
 
 export default function AdminDashboard() {
   const { EXCHANGE_RATES } = useCurrency();
   const { isDark } = useTheme();
+  const { business } = useSiteConfig();
   const {
     adminOrders: orders,
     adminLoading: loading,
@@ -19,8 +22,10 @@ export default function AdminDashboard() {
     clearAlerts,
     browserNotifyPermission,
     requestBrowserNotificationPermission,
+    pendingOrdersCount,
   } = useOrders();
 
+  const [activeTab, setActiveTab] = useState('orders'); // 'orders' | 'catalog' | 'appearance'
   const [filterCurrency, setFilterCurrency] = useState('ALL');
   const [filterStatus, setFilterStatus] = useState('ALL');
   const [searchQuery, setSearchQuery] = useState('');
@@ -75,7 +80,7 @@ export default function AdminDashboard() {
               </span>
             </h1>
             <p className={`text-xs ${isDark ? 'text-zinc-400' : 'text-zinc-500'}`}>
-              Notificaciones automáticas en tiempo real para {BUSINESS?.name || 'Tavos Hot-Dogs'}
+              Notificaciones automáticas en tiempo real para {business?.name || 'Tu Negocio'}
             </p>
           </div>
         </div>
@@ -127,6 +132,66 @@ export default function AdminDashboard() {
           </button>
         </div>
       </div>
+
+      {/* Separated Admin Module Tabs */}
+      <div className="flex flex-wrap items-center gap-2 sm:gap-3 mb-6">
+        <button
+          type="button"
+          onClick={() => setActiveTab('orders')}
+          className={`px-4 py-2.5 rounded-2xl text-xs font-black border flex items-center gap-2 transition active:scale-95 ${
+            activeTab === 'orders'
+              ? 'bg-gradient-to-r from-orange-600 to-amber-500 text-white border-orange-400 shadow-lg'
+              : isDark
+                ? 'bg-zinc-900 border-zinc-800 text-zinc-300 hover:text-white'
+                : 'bg-white border-zinc-300 text-zinc-700 hover:text-zinc-900'
+          }`}
+        >
+          <ChefHat className="w-4 h-4" />
+          <span>Cocina & Pedidos</span>
+          {pendingOrdersCount > 0 && (
+            <span className="px-2 py-0.5 rounded-full bg-red-600 text-white text-[10px] font-black">
+              {pendingOrdersCount}
+            </span>
+          )}
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setActiveTab('catalog')}
+          className={`px-4 py-2.5 rounded-2xl text-xs font-black border flex items-center gap-2 transition active:scale-95 ${
+            activeTab === 'catalog'
+              ? 'bg-gradient-to-r from-orange-600 to-amber-500 text-white border-orange-400 shadow-lg'
+              : isDark
+                ? 'bg-zinc-900 border-zinc-800 text-zinc-300 hover:text-white'
+                : 'bg-white border-zinc-300 text-zinc-700 hover:text-zinc-900'
+          }`}
+        >
+          <Layers className="w-4 h-4" />
+          <span>Productos y Fotos</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setActiveTab('appearance')}
+          className={`px-4 py-2.5 rounded-2xl text-xs font-black border flex items-center gap-2 transition active:scale-95 ${
+            activeTab === 'appearance'
+              ? 'bg-gradient-to-r from-orange-600 to-amber-500 text-white border-orange-400 shadow-lg'
+              : isDark
+                ? 'bg-zinc-900 border-zinc-800 text-zinc-300 hover:text-white'
+                : 'bg-white border-zinc-300 text-zinc-700 hover:text-zinc-900'
+          }`}
+        >
+          <Palette className="w-4 h-4" />
+          <span>Fondos y Negocio</span>
+        </button>
+      </div>
+
+      {activeTab === 'catalog' ? (
+        <AdminCatalogManager />
+      ) : activeTab === 'appearance' ? (
+        <AdminAppearanceManager />
+      ) : (
+        <>
 
       {/* Metrics Bar */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6 sm:mb-8">
@@ -383,6 +448,8 @@ export default function AdminDashboard() {
             );
           })}
         </div>
+      )}
+        </>
       )}
 
     </div>
