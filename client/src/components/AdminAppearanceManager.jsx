@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   Palette,
   Store,
@@ -8,11 +8,23 @@ import {
   CheckCircle2,
   AlertCircle,
   Image as ImageIcon,
+  RotateCcw,
 } from 'lucide-react';
 import { useSiteConfig } from '../context/SiteConfigContext';
 import { useTheme } from '../context/ThemeContext';
 import { BACKGROUND_PRESETS } from '../utils/backgroundPresets';
 import { uploadImageFile } from '../utils/imageUpload';
+
+const COLOR_SWATCHES = [
+  { name: 'Azul Eléctrico', hex: '#00a8e8' },
+  { name: 'Verde', hex: '#22c55e' },
+  { name: 'Esmeralda', hex: '#10b981' },
+  { name: 'Ámbar Dorado', hex: '#f59e0b' },
+  { name: 'Naranja Brasa', hex: '#f97316' },
+  { name: 'Rojo Tomate', hex: '#ef4444' },
+  { name: 'Morado', hex: '#a855f7' },
+  { name: 'Rosa', hex: '#ec4899' },
+];
 
 export default function AdminAppearanceManager() {
   const { settings, updateSettings } = useSiteConfig();
@@ -40,6 +52,44 @@ export default function AdminAppearanceManager() {
       showToast('success', 'Fondo global actualizado para todos los usuarios');
     } catch (err) {
       showToast('error', err.message || 'Error aplicando fondo');
+    }
+  };
+
+  const colorSaveTimerRef = useRef(null);
+
+  const handleUpdateColor = async (field, hexColor, debounce = false) => {
+    setForm((prev) => ({ ...prev, [field]: hexColor }));
+    const commit = async () => {
+      try {
+        await updateSettings({ [field]: hexColor });
+        showToast(
+          'success',
+          field === 'primary_color'
+            ? 'Color principal actualizado para todos'
+            : 'Color secundario actualizado para todos'
+        );
+      } catch (err) {
+        showToast('error', err.message || 'Error actualizando color');
+      }
+    };
+    if (colorSaveTimerRef.current) {
+      clearTimeout(colorSaveTimerRef.current);
+    }
+    if (debounce) {
+      colorSaveTimerRef.current = setTimeout(commit, 180);
+    } else {
+      await commit();
+    }
+  };
+
+  const handleResetColors = async () => {
+    const defaults = { primary_color: '#00a8e8', secondary_color: '#f59e0b' };
+    setForm((prev) => ({ ...prev, ...defaults }));
+    try {
+      await updateSettings(defaults);
+      showToast('success', 'Colores restablecidos a los valores por defecto');
+    } catch (err) {
+      showToast('error', err.message || 'Error restableciendo colores');
     }
   };
 
@@ -230,6 +280,138 @@ export default function AdminAppearanceManager() {
             />
           </div>
         )}
+      </div>
+
+      {/* Section 1b: Independent Primary & Secondary Colors */}
+      <div
+        className={`p-5 sm:p-6 rounded-3xl border space-y-5 ${
+          isDark ? 'bg-zinc-900/90 border-zinc-800' : 'bg-white border-zinc-200 shadow-sm'
+        }`}
+      >
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 className={`text-lg sm:text-xl font-black flex items-center gap-2 ${isDark ? 'text-white' : 'text-zinc-900'}`}>
+              <Palette className="w-5 h-5 text-amber-500" />
+              <span>Colores Principal y Secundario</span>
+            </h2>
+            <p className={`text-xs mt-1 ${isDark ? 'text-zinc-400' : 'text-zinc-500'}`}>
+              Cambia cada color por separado: si cambias solo el secundario (ej. verde), únicamente cambiarán los elementos secundarios en toda la web.
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onClick={handleResetColors}
+            className={`px-3 py-2 rounded-xl text-xs font-bold border inline-flex items-center gap-1.5 self-start sm:self-auto ${
+              isDark ? 'bg-zinc-950 border-zinc-800 text-zinc-300 hover:text-white' : 'bg-zinc-50 border-zinc-300 text-zinc-700 hover:text-black'
+            }`}
+          >
+            <RotateCcw className="w-3.5 h-3.5" />
+            <span>Restablecer</span>
+          </button>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {/* Primary Color Picker */}
+          <div className={`p-4 rounded-2xl border space-y-3 ${isDark ? 'bg-zinc-950 border-zinc-800' : 'bg-zinc-50 border-zinc-200'}`}>
+            <div className="flex items-center justify-between">
+              <div>
+                <span className="text-xs font-black uppercase block">Color Principal</span>
+                <span className={`text-[11px] ${isDark ? 'text-zinc-400' : 'text-zinc-500'}`}>
+                  Botones principales, íconos, bordes activos y etiquetas
+                </span>
+              </div>
+              <label className="flex items-center gap-2 cursor-pointer">
+                <input
+                  type="color"
+                  value={form.primary_color || '#00a8e8'}
+                  onChange={(e) => handleUpdateColor('primary_color', e.target.value, true)}
+                  className="w-9 h-9 rounded-lg cursor-pointer border-0 bg-transparent p-0"
+                />
+                <span className="text-[11px] font-mono font-bold uppercase">{form.primary_color || '#00a8e8'}</span>
+              </label>
+            </div>
+
+            <div className="flex flex-wrap gap-2">
+              {COLOR_SWATCHES.map((sw) => {
+                const active = (form.primary_color || '#00a8e8').toLowerCase() === sw.hex;
+                return (
+                  <button
+                    key={`p-${sw.hex}`}
+                    type="button"
+                    title={sw.name}
+                    onClick={() => handleUpdateColor('primary_color', sw.hex)}
+                    style={{ backgroundColor: sw.hex }}
+                    className={`w-7 h-7 rounded-full border-2 flex items-center justify-center transition ${
+                      active ? 'border-white scale-110 shadow-md' : 'border-transparent opacity-85 hover:opacity-100'
+                    }`}
+                  >
+                    {active && <Check className="w-3.5 h-3.5 text-white drop-shadow" />}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Secondary Color Picker */}
+          <div className={`p-4 rounded-2xl border space-y-3 ${isDark ? 'bg-zinc-950 border-zinc-800' : 'bg-zinc-50 border-zinc-200'}`}>
+            <div className="flex items-center justify-between">
+              <div>
+                <span className="text-xs font-black uppercase block">Color Secundario</span>
+                <span className={`text-[11px] ${isDark ? 'text-zinc-400' : 'text-zinc-500'}`}>
+                  Precios, detalles secundarios, degradados y botones de acción
+                </span>
+              </div>
+              <label className="flex items-center gap-2 cursor-pointer">
+                <input
+                  type="color"
+                  value={form.secondary_color || '#f59e0b'}
+                  onChange={(e) => handleUpdateColor('secondary_color', e.target.value, true)}
+                  className="w-9 h-9 rounded-lg cursor-pointer border-0 bg-transparent p-0"
+                />
+                <span className="text-[11px] font-mono font-bold uppercase">{form.secondary_color || '#f59e0b'}</span>
+              </label>
+            </div>
+
+            <div className="flex flex-wrap gap-2">
+              {COLOR_SWATCHES.map((sw) => {
+                const active = (form.secondary_color || '#f59e0b').toLowerCase() === sw.hex;
+                return (
+                  <button
+                    key={`s-${sw.hex}`}
+                    type="button"
+                    title={sw.name}
+                    onClick={() => handleUpdateColor('secondary_color', sw.hex)}
+                    style={{ backgroundColor: sw.hex }}
+                    className={`w-7 h-7 rounded-full border-2 flex items-center justify-center transition ${
+                      active ? 'border-white scale-110 shadow-md' : 'border-transparent opacity-85 hover:opacity-100'
+                    }`}
+                  >
+                    {active && <Check className="w-3.5 h-3.5 text-white drop-shadow" />}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+
+        {/* Live Color Preview */}
+        <div className={`p-4 rounded-2xl border flex flex-wrap items-center justify-between gap-3 ${
+          isDark ? 'bg-zinc-950 border-zinc-800' : 'bg-zinc-50 border-zinc-200'
+        }`}>
+          <div className="flex items-center gap-3 flex-wrap">
+            <span className="text-xs font-bold">Vista previa en vivo:</span>
+            <span className="px-3 py-1 rounded-full text-xs font-bold bg-orange-500/20 text-orange-500 border border-orange-500">
+              Principal
+            </span>
+            <span className="px-3 py-1 rounded-full text-xs font-bold bg-amber-500/20 text-amber-500 border border-amber-500/40">
+              Secundario · $5.00
+            </span>
+          </div>
+          <span className="px-4 py-2 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-orange-600 to-amber-500">
+            Botón Combinado
+          </span>
+        </div>
       </div>
 
       {/* Section 2: Global Store Branding & Adaptability */}

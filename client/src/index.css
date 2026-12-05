@@ -26,11 +26,19 @@
   --tavo-light-border: #b8d0eb; /* borders */
   --tavo-light-text:   #0a1628; /* primary text = navy itself */
 
-  /* Shared accents */
+  /* Shared accents (dynamically updated by ThemeContext) */
   --accent-blue:   #00cfff;
   --accent-yellow: #ffd000;
   --accent-pink:   #ff2d6b;
   --accent-orange: #ff7020;
+
+  --color-primary: #00a8e8;
+  --color-primary-rgb: 0, 168, 232;
+  --color-primary-contrast: #ffffff;
+
+  --color-secondary: #f59e0b;
+  --color-secondary-rgb: 245, 158, 11;
+  --color-secondary-contrast: #0a1628;
 
   color-scheme: dark light;
 }
@@ -73,34 +81,132 @@ html.dark .bg-black\/80  { background-color: rgba(14, 22, 40, 0.80) !important; 
 html.dark .bg-zinc-900\/90 { background-color: rgba(19, 29, 52, 0.90) !important; }
 
 /* ══════════════════════════════════════
-   Accent color override: orange → electric blue #00cfff
-   Keep amber/yellow for food prices (those stay warm)
+   Dynamic Primary & Secondary Color Mapping
+   Changing Primary or Secondary independently
+   updates all matching elements across the app.
    ══════════════════════════════════════ */
+
+/* Primary Color (orange-* utilities -> --color-primary) */
 html.dark .text-orange-500,
 html.dark .text-orange-400,
-html.dark .text-orange-600 { color: #00cfff !important; }
+html.dark .text-orange-600,
+html.light .text-orange-500,
+html.light .text-orange-400,
+html.light .text-orange-600 { color: var(--color-primary) !important; }
+
+html.dark .text-orange-700,
+html.light .text-orange-700 { color: var(--color-primary) !important; }
 
 html.dark .border-orange-500,
 html.dark .border-orange-400,
-html.dark .border-orange-300 { border-color: #00cfff !important; }
+html.dark .border-orange-300,
+html.dark .border-orange-200,
+html.light .border-orange-500,
+html.light .border-orange-400,
+html.light .border-orange-300,
+html.light .border-orange-200 { border-color: var(--color-primary) !important; }
 
-html.dark .ring-orange-500\/20 { --tw-ring-color: rgba(0, 207, 255, 0.20) !important; }
+html.dark .hover\:border-orange-500:hover,
+html.light .hover\:border-orange-500:hover,
+html.dark .hover\:border-orange-400:hover,
+html.light .hover\:border-orange-400:hover,
+html.dark .hover\:border-orange-500\/60:hover,
+html.light .hover\:border-orange-400:hover,
+html.dark .focus\:border-orange-500:focus,
+html.light .focus\:border-orange-500:focus { border-color: var(--color-primary) !important; }
 
-html.dark .bg-orange-500\/10 { background-color: rgba(0, 207, 255, 0.10) !important; }
-html.dark .bg-orange-500\/20 { background-color: rgba(0, 207, 255, 0.12) !important; }
-html.dark .bg-orange-500\/30 { background-color: rgba(0, 207, 255, 0.15) !important; }
+html.dark .ring-orange-500\/20,
+html.light .ring-orange-500\/20 { --tw-ring-color: rgba(var(--color-primary-rgb), 0.22) !important; }
 
-/* Gradient buttons — swap orange/amber for electric blue */
-html.dark .from-orange-600 { --tw-gradient-from: #0083cc !important; }
-html.dark .to-amber-500    { --tw-gradient-to:   #00cfff !important; }
-html.dark .via-amber-500   { --tw-gradient-via:  #0099e6 !important; }
-html.dark .from-orange-500 { --tw-gradient-from: #0083cc !important; }
-html.dark .to-amber-400    { --tw-gradient-to:   #00cfff !important; }
-html.dark .from-orange-500\/30 { --tw-gradient-from: rgba(0, 131, 204, 0.30) !important; }
+html.dark .bg-orange-50,
+html.light .bg-orange-50,
+html.dark .bg-orange-500\/10,
+html.light .bg-orange-500\/10 { background-color: rgba(var(--color-primary-rgb), 0.12) !important; }
+html.dark .bg-orange-500\/20,
+html.light .bg-orange-500\/20 { background-color: rgba(var(--color-primary-rgb), 0.18) !important; }
+html.dark .bg-orange-500\/30,
+html.light .bg-orange-500\/30 { background-color: rgba(var(--color-primary-rgb), 0.24) !important; }
 
-/* Shadow glows — orange shadows → blue */
-html.dark .shadow-orange-600\/30 { --tw-shadow-color: rgba(0, 131, 204, 0.35) !important; }
-html.dark .shadow-orange-600\/40 { --tw-shadow-color: rgba(0, 131, 204, 0.40) !important; }
+html.dark .bg-orange-600,
+html.light .bg-orange-600,
+html.dark .bg-orange-500,
+html.light .bg-orange-500,
+html.dark .hover\:bg-orange-600:hover,
+html.light .hover\:bg-orange-600:hover,
+html.dark .hover\:bg-orange-500:hover,
+html.light .hover\:bg-orange-500:hover {
+  background-color: var(--color-primary) !important;
+  color: var(--color-primary-contrast) !important;
+}
+
+/* Secondary Color (amber-* utilities -> --color-secondary) */
+html.dark .text-amber-300,
+html.dark .text-amber-400,
+html.dark .text-amber-500,
+html.dark .text-amber-600,
+html.light .text-amber-400,
+html.light .text-amber-500,
+html.light .text-amber-600,
+html.light .text-amber-700,
+html.light .text-amber-800 { color: var(--color-secondary) !important; }
+
+html.dark .border-amber-500,
+html.dark .border-amber-400,
+html.dark .border-amber-300,
+html.dark .border-amber-500\/40,
+html.dark .border-amber-500\/30,
+html.dark .border-amber-500\/50,
+html.light .border-amber-500,
+html.light .border-amber-400,
+html.light .border-amber-300,
+html.light .border-amber-500\/40,
+html.light .border-amber-500\/30 { border-color: rgba(var(--color-secondary-rgb), 0.45) !important; }
+
+html.dark .bg-amber-50,
+html.light .bg-amber-50,
+html.dark .bg-amber-500\/10,
+html.light .bg-amber-500\/10 { background-color: rgba(var(--color-secondary-rgb), 0.12) !important; }
+html.dark .bg-amber-500\/15,
+html.light .bg-amber-500\/15 { background-color: rgba(var(--color-secondary-rgb), 0.16) !important; }
+html.dark .bg-amber-500\/20,
+html.light .bg-amber-500\/20 { background-color: rgba(var(--color-secondary-rgb), 0.22) !important; }
+html.dark .hover\:bg-amber-500\/20:hover,
+html.light .hover\:bg-amber-500\/20:hover,
+html.dark .hover\:bg-amber-500\/25:hover,
+html.light .hover\:bg-amber-500\/25:hover,
+html.dark .hover\:bg-amber-100:hover,
+html.light .hover\:bg-amber-100:hover { background-color: rgba(var(--color-secondary-rgb), 0.24) !important; }
+
+html.dark .bg-amber-500,
+html.light .bg-amber-500,
+html.dark .hover\:bg-amber-400:hover,
+html.light .hover\:bg-amber-400:hover {
+  background-color: var(--color-secondary) !important;
+  color: var(--color-secondary-contrast) !important;
+}
+
+/* Gradient buttons & badges (Primary -> Secondary) */
+html.dark .from-orange-600,
+html.light .from-orange-600,
+html.dark .from-orange-500,
+html.light .from-orange-500 { --tw-gradient-from: var(--color-primary) !important; }
+
+html.dark .to-amber-500,
+html.light .to-amber-500,
+html.dark .to-amber-400,
+html.light .to-amber-400 { --tw-gradient-to: var(--color-secondary) !important; }
+
+html.dark .via-amber-500,
+html.light .via-amber-500 { --tw-gradient-via: var(--color-secondary) !important; }
+
+html.dark .from-orange-500\/30,
+html.light .from-orange-500\/30 { --tw-gradient-from: rgba(var(--color-primary-rgb), 0.30) !important; }
+
+/* Shadow glows */
+html.dark .shadow-orange-600\/30,
+html.light .shadow-orange-600\/30 { --tw-shadow-color: rgba(var(--color-primary-rgb), 0.25) !important; }
+html.dark .shadow-orange-600\/40,
+html.light .shadow-orange-600\/40 { --tw-shadow-color: rgba(var(--color-primary-rgb), 0.30) !important; }
 
 /* ══════════════════════════════════════
    LIGHT MODE surface overrides
@@ -117,28 +223,6 @@ html.light .text-zinc-700  { color: #1a3560 !important; }
 html.light .text-zinc-600  { color: #2a4a7f !important; }
 html.light .text-zinc-500  { color: #3a5a99 !important; }
 html.light .text-zinc-400  { color: #4a6aaa !important; }
-
-/* Light mode accent: orange → electric blue (readable on light bg) */
-html.light .text-orange-500,
-html.light .text-orange-400,
-html.light .text-orange-600 { color: #007aaa !important; }
-
-html.light .border-orange-500,
-html.light .border-orange-400,
-html.light .border-orange-300 { border-color: #0099cc !important; }
-
-html.light .bg-orange-500\/10 { background-color: rgba(0, 150, 200, 0.10) !important; }
-html.light .bg-orange-500\/20 { background-color: rgba(0, 150, 200, 0.14) !important; }
-
-/* Light gradient buttons → deeper blue */
-html.light .from-orange-600 { --tw-gradient-from: #0070a0 !important; }
-html.light .to-amber-500    { --tw-gradient-to:   #00aad4 !important; }
-html.light .from-orange-500 { --tw-gradient-from: #0070a0 !important; }
-html.light .to-amber-400    { --tw-gradient-to:   #00aad4 !important; }
-html.light .via-amber-500   { --tw-gradient-via:  #008abf !important; }
-
-html.light .shadow-orange-600\/30 { --tw-shadow-color: rgba(0, 122, 170, 0.30) !important; }
-html.light .shadow-orange-600\/40 { --tw-shadow-color: rgba(0, 122, 170, 0.38) !important; }
 
 /* Custom Scrollbar */
 ::-webkit-scrollbar {
@@ -195,18 +279,10 @@ html.light .glass-card:hover {
   box-shadow: 0 6px 18px -6px rgba(0, 0, 0, 0.08);
 }
 
-/* Gradient Text */
-.gradient-text-orange {
-  /* light mode: deep blue → cyan (readable) */
-  background: linear-gradient(135deg, #005f8a 0%, #007aaa 50%, #00aad4 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
-
+/* Gradient Text using independent Primary -> Secondary colors */
+.gradient-text-orange,
 html.dark .gradient-text-orange {
-  /* dark mode: yellow → cyan */
-  background: linear-gradient(135deg, #ffd000 0%, #00cfff 60%, #00a8e8 100%);
+  background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;

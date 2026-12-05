@@ -24,6 +24,8 @@ export const DEFAULT_SETTINGS = {
   background_preset: 'navy-electric',
   custom_background_url: '',
   background_overlay_opacity: 0.72,
+  primary_color: '#00a8e8',
+  secondary_color: '#f59e0b',
 };
 
 export const SiteConfigProvider = ({ children }) => {

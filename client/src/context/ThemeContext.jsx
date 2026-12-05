@@ -3,8 +3,28 @@ import { useSiteConfig } from './SiteConfigContext';
 
 const ThemeContext = createContext();
 
+function hexToRgbTuple(hex, fallback = '0, 168, 232') {
+  const clean = String(hex || '').trim().replace('#', '');
+  if (!/^[0-9a-fA-F]{6}$/.test(clean)) return fallback;
+  const r = parseInt(clean.slice(0, 2), 16);
+  const g = parseInt(clean.slice(2, 4), 16);
+  const b = parseInt(clean.slice(4, 6), 16);
+  return `${r}, ${g}, ${b}`;
+}
+
+function getReadableContrastColor(hex) {
+  const clean = String(hex || '').trim().replace('#', '');
+  if (!/^[0-9a-fA-F]{6}$/.test(clean)) return '#ffffff';
+  const r = parseInt(clean.slice(0, 2), 16);
+  const g = parseInt(clean.slice(2, 4), 16);
+  const b = parseInt(clean.slice(4, 6), 16);
+  const yiq = (r * 299 + g * 587 + b * 114) / 1000;
+  return yiq >= 155 ? '#0a1628' : '#ffffff';
+}
+
 export function ThemeProvider({ children }) {
   const siteConfig = useSiteConfig();
+  const settings = siteConfig?.settings;
   const activePreset = siteConfig?.activePreset;
   const isCustomBg = siteConfig?.isCustomBg;
 
@@ -18,6 +38,9 @@ export function ThemeProvider({ children }) {
   const adminMode = isCustomBg ? 'dark' : activePreset?.mode || 'dark';
   const theme = manualOverride || adminMode;
 
+  const primaryColor = settings?.primary_color || '#00a8e8';
+  const secondaryColor = settings?.secondary_color || '#f59e0b';
+
   useEffect(() => {
     const root = document.documentElement;
 
@@ -27,6 +50,15 @@ export function ThemeProvider({ children }) {
         root.style.setProperty(varName, value);
       });
     }
+
+    // Apply independent Primary & Secondary colors across the whole app
+    root.style.setProperty('--color-primary', primaryColor);
+    root.style.setProperty('--color-primary-rgb', hexToRgbTuple(primaryColor, '0, 168, 232'));
+    root.style.setProperty('--color-primary-contrast', getReadableContrastColor(primaryColor));
+
+    root.style.setProperty('--color-secondary', secondaryColor);
+    root.style.setProperty('--color-secondary-rgb', hexToRgbTuple(secondaryColor, '245, 158, 11'));
+    root.style.setProperty('--color-secondary-contrast', getReadableContrastColor(secondaryColor));
 
     if (theme === 'dark') {
       root.classList.add('dark');
@@ -42,7 +74,7 @@ export function ThemeProvider({ children }) {
       document.body.style.color =
         activePreset?.cssVars?.['--tavo-light-text'] || '#0a1628';
     }
-  }, [theme, activePreset]);
+  }, [theme, activePreset, primaryColor, secondaryColor]);
 
   const toggleTheme = () => {
     setManualOverride((prev) => {
@@ -58,6 +90,8 @@ export function ThemeProvider({ children }) {
         setTheme: setManualOverride,
         toggleTheme,
         isDark: theme === 'dark',
+        primaryColor,
+        secondaryColor,
       }}
     >
       {children}

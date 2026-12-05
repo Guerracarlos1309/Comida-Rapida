@@ -22,7 +22,9 @@ const DEFAULT_SITE_SETTINGS = {
   delivery_fee_usd: 2.50,
   background_preset: 'navy-electric',
   custom_background_url: '',
-  background_overlay_opacity: 0.72
+  background_overlay_opacity: 0.72,
+  primary_color: '#00a8e8',
+  secondary_color: '#f59e0b'
 };
 
 let dbType = 'sqlite';
@@ -125,6 +127,8 @@ async function initDb() {
         background_preset TEXT DEFAULT 'navy-electric',
         custom_background_url TEXT DEFAULT '',
         background_overlay_opacity REAL DEFAULT 0.72,
+        primary_color TEXT DEFAULT '#00a8e8',
+        secondary_color TEXT DEFAULT '#f59e0b',
         updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
       );
 
@@ -187,12 +191,22 @@ async function initDb() {
       }
     }
 
+    // Migrate site_settings columns if upgrading an existing SQLite DB
+    const settingsCols = await sqliteDb.all('PRAGMA table_info(site_settings)');
+    const colNames = settingsCols.map((c) => c.name);
+    if (!colNames.includes('primary_color')) {
+      await sqliteDb.exec("ALTER TABLE site_settings ADD COLUMN primary_color TEXT DEFAULT '#00a8e8'");
+    }
+    if (!colNames.includes('secondary_color')) {
+      await sqliteDb.exec("ALTER TABLE site_settings ADD COLUMN secondary_color TEXT DEFAULT '#f59e0b'");
+    }
+
     // Seed default site_settings if empty
     const settingsRow = await sqliteDb.get('SELECT id FROM site_settings WHERE id = 1');
     if (!settingsRow) {
       await sqliteDb.run(
-        `INSERT INTO site_settings (id, business_name, tagline, hero_title, hero_highlight, hero_subtitle, hero_image_url, logo_url, phone, whatsapp_number, address, schedule_text, delivery_fee_usd, background_preset, custom_background_url, background_overlay_opacity)
-         VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        `INSERT INTO site_settings (id, business_name, tagline, hero_title, hero_highlight, hero_subtitle, hero_image_url, logo_url, phone, whatsapp_number, address, schedule_text, delivery_fee_usd, background_preset, custom_background_url, background_overlay_opacity, primary_color, secondary_color)
+         VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         [
           DEFAULT_SITE_SETTINGS.business_name,
           DEFAULT_SITE_SETTINGS.tagline,
@@ -208,7 +222,9 @@ async function initDb() {
           DEFAULT_SITE_SETTINGS.delivery_fee_usd,
           DEFAULT_SITE_SETTINGS.background_preset,
           DEFAULT_SITE_SETTINGS.custom_background_url,
-          DEFAULT_SITE_SETTINGS.background_overlay_opacity
+          DEFAULT_SITE_SETTINGS.background_overlay_opacity,
+          DEFAULT_SITE_SETTINGS.primary_color,
+          DEFAULT_SITE_SETTINGS.secondary_color
         ]
       );
     }

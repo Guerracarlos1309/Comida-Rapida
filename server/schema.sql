@@ -76,6 +76,8 @@ CREATE TABLE IF NOT EXISTS site_settings (
     background_preset VARCHAR(60) DEFAULT 'navy-electric',
     custom_background_url TEXT DEFAULT '',
     background_overlay_opacity NUMERIC(3,2) DEFAULT 0.72,
+    primary_color VARCHAR(20) DEFAULT '#00a8e8',
+    secondary_color VARCHAR(20) DEFAULT '#f59e0b',
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
 

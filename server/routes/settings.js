@@ -2,6 +2,11 @@ const express = require('express');
 const router = express.Router();
 const { query, DEFAULT_SITE_SETTINGS } = require('../db');
 
+function sanitizeHexColor(val, fallback) {
+  const s = String(val || '').trim();
+  return /^#[0-9a-fA-F]{6}$/.test(s) ? s.toLowerCase() : fallback;
+}
+
 function mergeWithDefaults(row) {
   if (!row) return { id: 1, ...DEFAULT_SITE_SETTINGS };
   return {
@@ -10,7 +15,9 @@ function mergeWithDefaults(row) {
     delivery_fee_usd: Number(row.delivery_fee_usd ?? DEFAULT_SITE_SETTINGS.delivery_fee_usd),
     background_overlay_opacity: Number(
       row.background_overlay_opacity ?? DEFAULT_SITE_SETTINGS.background_overlay_opacity
-    )
+    ),
+    primary_color: sanitizeHexColor(row.primary_color, DEFAULT_SITE_SETTINGS.primary_color),
+    secondary_color: sanitizeHexColor(row.secondary_color, DEFAULT_SITE_SETTINGS.secondary_color)
   };
 }
 
@@ -50,7 +57,9 @@ module.exports = function(io) {
         background_overlay_opacity: Math.min(
           0.95,
           Math.max(0.2, Number(req.body.background_overlay_opacity ?? current.background_overlay_opacity) || 0.72)
-        )
+        ),
+        primary_color: sanitizeHexColor(req.body.primary_color ?? current.primary_color, current.primary_color),
+        secondary_color: sanitizeHexColor(req.body.secondary_color ?? current.secondary_color, current.secondary_color)
       };
 
       await query(
@@ -58,7 +67,7 @@ module.exports = function(io) {
          SET business_name = $1, tagline = $2, hero_title = $3, hero_highlight = $4, hero_subtitle = $5,
              hero_image_url = $6, logo_url = $7, phone = $8, whatsapp_number = $9, address = $10,
              schedule_text = $11, delivery_fee_usd = $12, background_preset = $13, custom_background_url = $14,
-             background_overlay_opacity = $15, updated_at = CURRENT_TIMESTAMP
+             background_overlay_opacity = $15, primary_color = $16, secondary_color = $17, updated_at = CURRENT_TIMESTAMP
          WHERE id = 1`,
         [
           next.business_name,
@@ -75,7 +84,9 @@ module.exports = function(io) {
           next.delivery_fee_usd,
           next.background_preset,
           next.custom_background_url,
-          next.background_overlay_opacity
+          next.background_overlay_opacity,
+          next.primary_color,
+          next.secondary_color
         ]
       );
 
