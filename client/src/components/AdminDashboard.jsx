@@ -1,12 +1,12 @@
 import React, { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
-import { ChefHat, Clock, Bike, CheckCircle2, MapPin, BellRing, Volume2, VolumeX, ExternalLink, RefreshCw, Search, XCircle, Layers, Palette } from 'lucide-react';
+import { ChefHat, Clock, Bike, CheckCircle2, MapPin, BellRing, Volume2, VolumeX, ExternalLink, RefreshCw, Search, XCircle, Layers, Palette, Maximize2 } from 'lucide-react';
 import { useCurrency } from '../context/CurrencyContext';
 import { useTheme } from '../context/ThemeContext';
 import { useOrders } from '../context/OrdersContext';
 import { useSiteConfig } from '../context/SiteConfigContext';
 import AdminCatalogManager from './AdminCatalogManager';
 import AdminAppearanceManager from './AdminAppearanceManager';
+import KitchenOrderModal, { getItemIngredientBreakdown } from './KitchenOrderModal';
 
 export default function AdminDashboard() {
   const { EXCHANGE_RATES } = useCurrency();
@@ -26,9 +26,14 @@ export default function AdminDashboard() {
   } = useOrders();
 
   const [activeTab, setActiveTab] = useState('orders'); // 'orders' | 'catalog' | 'appearance'
+  const [selectedOrderCode, setSelectedOrderCode] = useState(null);
   const [filterCurrency, setFilterCurrency] = useState('ALL');
   const [filterStatus, setFilterStatus] = useState('ALL');
   const [searchQuery, setSearchQuery] = useState('');
+
+  const selectedOrder = orders.find(
+    (o) => o.order_code === selectedOrderCode || String(o.id) === String(selectedOrderCode)
+  ) || null;
 
   useEffect(() => {
     clearAlerts();
@@ -75,8 +80,8 @@ export default function AdminDashboard() {
           <div>
             <h1 className={`text-xl sm:text-2xl font-black flex items-center gap-2 flex-wrap ${isDark ? 'text-white' : 'text-zinc-900'}`}>
               <span>Panel de Cocina & Deliverys</span>
-              <span className="text-xs bg-emerald-500/20 text-emerald-500 border border-emerald-500/40 px-2.5 py-0.5 rounded-full font-black animate-pulse">
-                EN VIVO
+              <span className="text-xs bg-emerald-500/15 text-emerald-500 border border-emerald-500/30 px-2.5 py-0.5 rounded-full font-bold">
+                En vivo
               </span>
             </h1>
             <p className={`text-xs ${isDark ? 'text-zinc-400' : 'text-zinc-500'}`}>
@@ -292,15 +297,14 @@ export default function AdminDashboard() {
               : '';
 
             return (
-              <motion.div
+              <div
                 key={order.id}
-                initial={{ opacity: 0, scale: 0.95 }}
-                animate={{ opacity: 1, scale: 1 }}
-                className={`border rounded-3xl p-5 shadow-xl flex flex-col justify-between relative overflow-hidden transition-colors ${
-                  order.status === 'PENDIENTE' ? 'border-orange-500 shadow-orange-500/20' :
-                  order.status === 'EN_PREPARACION' ? 'border-amber-500 shadow-amber-500/20' :
-                  order.status === 'EN_CAMINO' ? 'border-blue-500 shadow-blue-500/20' :
-                  isDark ? 'bg-zinc-900 border-zinc-800' : 'bg-white border-zinc-200'
+                onClick={() => setSelectedOrderCode(order.order_code || order.id)}
+                className={`cursor-pointer border rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col justify-between relative overflow-hidden transition-colors duration-150 ${
+                  order.status === 'PENDIENTE' ? 'border-orange-500' :
+                  order.status === 'EN_PREPARACION' ? 'border-amber-500' :
+                  order.status === 'EN_CAMINO' ? 'border-blue-500' :
+                  isDark ? 'bg-zinc-900 border-zinc-800 hover:border-zinc-700' : 'bg-white border-zinc-200 hover:border-orange-400'
                 } ${isDark ? 'bg-zinc-900' : 'bg-white'}`}
               >
                 {/* Header info */}
@@ -313,15 +317,30 @@ export default function AdminDashboard() {
                       <span className={`text-[10px] block ${isDark ? 'text-zinc-400' : 'text-zinc-500'}`}>{new Date(order.created_at || Date.now()).toLocaleTimeString()}</span>
                     </div>
 
-                    <span className={`text-[10px] font-black px-2.5 py-1 rounded-full border ${
-                      order.status === 'PENDIENTE' ? 'bg-orange-500/20 text-orange-500 border-orange-500/40 animate-pulse' :
-                      order.status === 'EN_PREPARACION' ? 'bg-amber-500/20 text-amber-500 border-amber-500/40' :
-                      order.status === 'EN_CAMINO' ? 'bg-blue-500/20 text-blue-500 border-blue-500/40' :
-                      order.status === 'CANCELADO' ? 'bg-red-500/20 text-red-500 border-red-500/40' :
-                      'bg-emerald-500/20 text-emerald-500 border-emerald-500/40'
-                    }`}>
-                      {order.status === 'PENDIENTE' ? '🔔 NUEVO / PENDIENTE' : order.status}
-                    </span>
+                    <div className="flex items-center gap-1.5">
+                      <span className={`text-[10px] font-bold px-2.5 py-1 rounded-full border ${
+                        order.status === 'PENDIENTE' ? 'bg-orange-500/20 text-orange-500 border-orange-500/40' :
+                        order.status === 'EN_PREPARACION' ? 'bg-amber-500/20 text-amber-500 border-amber-500/40' :
+                        order.status === 'EN_CAMINO' ? 'bg-blue-500/20 text-blue-500 border-blue-500/40' :
+                        order.status === 'CANCELADO' ? 'bg-red-500/20 text-red-500 border-red-500/40' :
+                        'bg-emerald-500/20 text-emerald-500 border-emerald-500/40'
+                      }`}>
+                        {order.status === 'PENDIENTE' ? '🔔 NUEVO / PENDIENTE' : order.status}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setSelectedOrderCode(order.order_code || order.id);
+                        }}
+                        title="Ver comanda completa"
+                        className={`p-1.5 rounded-lg border transition ${
+                          isDark ? 'bg-zinc-950 border-zinc-800 text-zinc-300 hover:text-white' : 'bg-zinc-100 border-zinc-300 text-zinc-700 hover:text-black'
+                        }`}
+                      >
+                        <Maximize2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
                   </div>
 
                   {/* Customer details */}
@@ -342,6 +361,7 @@ export default function AdminDashboard() {
                             href={mapsUrl}
                             target="_blank"
                             rel="noopener noreferrer"
+                            onClick={(e) => e.stopPropagation()}
                             className="text-[10px] text-amber-500 hover:underline font-black inline-flex items-center gap-1 mt-1"
                           >
                             <span>Navegación Google Maps</span>
@@ -352,29 +372,66 @@ export default function AdminDashboard() {
                     </div>
                   </div>
 
-                  {/* Items List */}
-                  <div className={`space-y-2 mb-4 p-3 rounded-2xl border ${
+                  {/* Items List with clear ingredient badges */}
+                  <div className={`space-y-2.5 mb-4 p-3 rounded-2xl border ${
                     isDark ? 'bg-black/60 border-zinc-800' : 'bg-zinc-50 border-zinc-200'
                   }`}>
-                    <span className={`text-[10px] font-black uppercase block ${isDark ? 'text-zinc-400' : 'text-zinc-500'}`}>Productos:</span>
-                    {order.items && order.items.map((it, i) => (
-                      <div key={i} className={`text-xs border-b pb-1.5 last:border-0 last:pb-0 ${isDark ? 'border-zinc-800/60' : 'border-zinc-200'}`}>
-                        <div className={`flex justify-between font-bold ${isDark ? 'text-white' : 'text-zinc-900'}`}>
-                          <span>{it.quantity}x {it.name}</span>
-                          <span className="text-amber-500">${(it.price_usd * it.quantity).toFixed(2)}</span>
+                    <div className="flex items-center justify-between">
+                      <span className={`text-[10px] font-black uppercase ${isDark ? 'text-zinc-400' : 'text-zinc-500'}`}>
+                        Productos ({(order.items || []).length}):
+                      </span>
+                      <span className="text-[10px] font-bold text-orange-500">
+                        Toca para ampliar
+                      </span>
+                    </div>
+                    {order.items && order.items.map((it, i) => {
+                      const { included, removed, extras, singles } = getItemIngredientBreakdown(it);
+                      return (
+                        <div key={i} className={`text-xs border-b pb-2 last:border-0 last:pb-0 space-y-1.5 ${isDark ? 'border-zinc-800/60' : 'border-zinc-200'}`}>
+                          <div className={`flex justify-between font-bold ${isDark ? 'text-white' : 'text-zinc-900'}`}>
+                            <span>{it.quantity}x {it.name}</span>
+                            <span className="text-amber-500">${(it.price_usd * it.quantity).toFixed(2)}</span>
+                          </div>
+
+                          {(removed.length > 0 || included.length > 0 || extras.length > 0 || singles.length > 0) && (
+                            <div className="flex flex-wrap gap-1">
+                              {removed.map((ing) => (
+                                <span key={`rm-${ing}`} className="px-1.5 py-0.5 rounded bg-red-600/90 text-white text-[10px] font-black">
+                                  SIN {ing}
+                                </span>
+                              ))}
+                              {included.map((ing) => (
+                                <span key={`in-${ing}`} className={`px-1.5 py-0.5 rounded text-[10px] font-bold border ${
+                                  isDark ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-300' : 'bg-emerald-50 border-emerald-300 text-emerald-800'
+                                }`}>
+                                  ✓ {ing}
+                                </span>
+                              ))}
+                              {extras.map((ext) => (
+                                <span key={`ex-${ext}`} className={`px-1.5 py-0.5 rounded text-[10px] font-bold border ${
+                                  isDark ? 'bg-amber-500/15 border-amber-500/30 text-amber-300' : 'bg-amber-50 border-amber-300 text-amber-800'
+                                }`}>
+                                  + {ext}
+                                </span>
+                              ))}
+                              {singles.map((s) => (
+                                <span key={`sg-${s.label}`} className={`px-1.5 py-0.5 rounded text-[10px] font-bold border ${
+                                  isDark ? 'bg-sky-500/15 border-sky-500/30 text-sky-300' : 'bg-sky-50 border-sky-300 text-sky-800'
+                                }`}>
+                                  {s.value}
+                                </span>
+                              ))}
+                            </div>
+                          )}
+
+                          {it.instructions && (
+                            <div className="text-[10px] text-amber-400 font-bold italic">
+                              📝 Nota: "{it.instructions}"
+                            </div>
+                          )}
                         </div>
-                        {it.selectedOptions && Object.keys(it.selectedOptions).length > 0 && (
-                          <div className={`text-[10px] italic mt-0.5 ${isDark ? 'text-zinc-400' : 'text-zinc-500'}`}>
-                            {Object.entries(it.selectedOptions).map(([k, v]) => `${k}: ${Array.isArray(v) ? v.join(', ') : v}`).join(' | ')}
-                          </div>
-                        )}
-                        {it.instructions && (
-                          <div className="text-[10px] text-amber-400 font-medium italic mt-0.5">
-                            📝 Nota: "{it.instructions}"
-                          </div>
-                        )}
-                      </div>
-                    ))}
+                      );
+                    })}
                   </div>
 
                   {/* Payment Info */}
@@ -395,7 +452,10 @@ export default function AdminDashboard() {
                 </div>
 
                 {/* Status Action Buttons */}
-                <div className={`pt-2 border-t flex items-center gap-2 ${isDark ? 'border-zinc-800' : 'border-zinc-200'}`}>
+                <div
+                  onClick={(e) => e.stopPropagation()}
+                  className={`pt-2 border-t flex items-center gap-2 ${isDark ? 'border-zinc-800' : 'border-zinc-200'}`}
+                >
                   {order.status === 'PENDIENTE' && (
                     <>
                       <button
@@ -444,13 +504,19 @@ export default function AdminDashboard() {
                   )}
                 </div>
 
-              </motion.div>
+              </div>
             );
           })}
         </div>
       )}
         </>
       )}
+
+      <KitchenOrderModal
+        order={selectedOrder}
+        onClose={() => setSelectedOrderCode(null)}
+        onUpdateStatus={handleUpdateStatus}
+      />
 
     </div>
   );

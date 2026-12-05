@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
 import {
   X,
   ClipboardList,
@@ -89,15 +88,11 @@ export default function MyOrdersModal({ isOpen, onClose, onSelectOrderForTracker
   };
 
   return (
-    <AnimatePresence>
-      <div className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/85 backdrop-blur-md overflow-hidden">
+      <div className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/75 overflow-hidden">
         <div className="absolute inset-0" onClick={onClose} />
 
-        <motion.div
-          initial={{ opacity: 0, y: 60 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: 60 }}
-          className={`relative z-10 w-full sm:max-w-2xl max-h-[92vh] sm:max-h-[88vh] flex flex-col rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden border transition-colors duration-300 ${
+        <div
+          className={`animate-soft-in relative z-10 w-full sm:max-w-2xl max-h-[92vh] sm:max-h-[88vh] flex flex-col rounded-t-3xl sm:rounded-2xl shadow-xl overflow-hidden border transition-colors duration-200 ${
             isDark ? 'bg-black border-zinc-800 text-white' : 'bg-white border-zinc-200 text-zinc-900'
           }`}
         >
@@ -280,8 +275,7 @@ export default function MyOrdersModal({ isOpen, onClose, onSelectOrderForTracker
               })
             )}
           </div>
-        </motion.div>
+        </div>
       </div>
-    </AnimatePresence>
   );
 }

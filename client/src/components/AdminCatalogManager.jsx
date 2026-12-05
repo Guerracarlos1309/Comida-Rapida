@@ -376,11 +376,11 @@ export default function AdminCatalogManager() {
 
       {/* Product Editor Modal */}
       {editingItem && (
-        <div className="fixed inset-0 z-[105] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/85 backdrop-blur-md">
+        <div className="fixed inset-0 z-[105] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/75">
           <div className="absolute inset-0" onClick={() => setEditingItem(null)} />
 
           <div
-            className={`relative z-10 w-full sm:max-w-2xl max-h-[92vh] flex flex-col rounded-t-3xl sm:rounded-3xl border shadow-2xl overflow-hidden ${
+            className={`animate-soft-in relative z-10 w-full sm:max-w-2xl max-h-[92vh] flex flex-col rounded-t-3xl sm:rounded-2xl border shadow-xl overflow-hidden ${
               isDark ? 'bg-black border-zinc-800 text-white' : 'bg-white border-zinc-200 text-zinc-900'
             }`}
           >

@@ -1,5 +1,4 @@
 import React, { useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
 import { X, ShoppingBag, Trash2, Plus, Minus, ArrowRight, Edit3, Copy } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 import { useCurrency } from '../context/CurrencyContext';
@@ -30,26 +29,18 @@ export default function CartDrawer({ onProceedToCheckout, onEditCartItem, onDupl
   if (!isCartOpen) return null;
 
   return (
-    <AnimatePresence>
       <div className="fixed inset-0 z-[100] overflow-hidden">
         
         {/* Backdrop */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
+        <div
           onClick={() => setIsCartOpen(false)}
-          className="absolute inset-0 bg-black/80 backdrop-blur-sm"
+          className="absolute inset-0 bg-black/75"
         />
 
         {/* Drawer - full screen on mobile, side panel on sm+ */}
         <div className="fixed inset-0 sm:inset-y-0 sm:right-0 sm:left-auto flex sm:pl-10 pointer-events-none">
-          <motion.div
-            initial={{ x: '100%' }}
-            animate={{ x: 0 }}
-            exit={{ x: '100%' }}
-            transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-            className={`pointer-events-auto w-full sm:w-screen sm:max-w-md h-full shadow-2xl flex flex-col justify-between border-l transition-colors duration-300 ${
+          <div
+            className={`animate-soft-in pointer-events-auto w-full sm:w-screen sm:max-w-md h-full shadow-xl flex flex-col justify-between border-l transition-colors duration-200 ${
               isDark ? 'bg-black border-zinc-800 text-white' : 'bg-white border-zinc-200 text-zinc-900'
             }`}
           >
@@ -234,7 +225,7 @@ export default function CartDrawer({ onProceedToCheckout, onEditCartItem, onDupl
 
                 <button
                   onClick={() => { setIsCartOpen(false); onProceedToCheckout(); }}
-                  className="w-full bg-gradient-to-r from-orange-600 via-amber-500 to-red-600 hover:from-orange-500 hover:to-red-500 text-white font-black py-3.5 px-6 rounded-2xl shadow-xl shadow-orange-600/30 flex items-center justify-center gap-3 text-sm transition active:scale-95 min-h-[48px]"
+                  className="w-full bg-gradient-to-r from-orange-600 to-amber-500 text-white font-bold py-3.5 px-6 rounded-xl shadow-md flex items-center justify-center gap-2 text-sm transition-opacity hover:opacity-95 active:opacity-90 min-h-[48px]"
                 >
                   <span>DATOS DE ENTREGA</span>
                   <ArrowRight className="w-5 h-5" />
@@ -242,9 +233,8 @@ export default function CartDrawer({ onProceedToCheckout, onEditCartItem, onDupl
               </div>
             )}
 
-          </motion.div>
+          </div>
         </div>
       </div>
-    </AnimatePresence>
   );
 }

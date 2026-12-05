@@ -178,8 +178,8 @@ export default function GoogleMapPicker({ initialLat = 4.6097, initialLng = -74.
           />
         </MapContainer>
 
-        <div className={`absolute bottom-2 left-2 right-2 backdrop-blur-md px-3 py-2 rounded-xl border text-xs flex items-center justify-between z-[1000] ${
-          isDark ? 'bg-black/90 border-zinc-800 text-zinc-200' : 'bg-white/95 border-zinc-200 text-zinc-900 shadow-md'
+        <div className={`absolute bottom-2 left-2 right-2 px-3 py-2 rounded-xl border text-xs flex items-center justify-between z-[1000] ${
+          isDark ? 'bg-black/95 border-zinc-800 text-zinc-200' : 'bg-white border-zinc-200 text-zinc-900 shadow-sm'
         }`}>
           <div className="flex items-center gap-2 truncate">
             <MapPin className="w-4 h-4 text-orange-500 flex-shrink-0" />

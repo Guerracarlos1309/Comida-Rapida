@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
 import { X, User, Lock, Mail, Phone, MapPin, Sparkles, LogIn, UserPlus } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
@@ -73,16 +72,12 @@ export default function AuthModal() {
   };
 
   return (
-    <AnimatePresence>
-      <div className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/80 backdrop-blur-md overflow-hidden">
+      <div className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/75 overflow-hidden">
         {/* Backdrop click */}
         <div className="absolute inset-0" onClick={() => setIsAuthModalOpen(false)} />
 
-        <motion.div
-          initial={{ opacity: 0, y: 60 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: 60 }}
-          className={`relative z-10 w-full sm:max-w-lg max-h-[92vh] sm:max-h-[85vh] flex flex-col rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden border transition-colors duration-300 ${
+        <div
+          className={`animate-soft-in relative z-10 w-full sm:max-w-lg max-h-[92vh] sm:max-h-[85vh] flex flex-col rounded-t-3xl sm:rounded-2xl shadow-xl overflow-hidden border transition-colors duration-200 ${
             isDark ? 'bg-black border-zinc-800 text-white' : 'bg-white border-zinc-200 text-zinc-900'
           }`}
         >
@@ -101,7 +96,7 @@ export default function AuthModal() {
             </button>
 
             <div className="inline-flex items-center justify-center w-11 h-11 rounded-2xl bg-orange-500/10 border border-orange-500/30 text-orange-500 mb-2">
-              <Sparkles className="w-5 h-5 animate-pulse" />
+              <Sparkles className="w-5 h-5" />
             </div>
             <h3 className={`text-xl sm:text-2xl font-black ${isDark ? 'text-white' : 'text-zinc-900'}`}>
               {tab === 'login' ? '¡Bienvenido de Nuevo!' : 'Crear Cuenta de Cliente'}
@@ -285,13 +280,12 @@ export default function AuthModal() {
               type="submit" 
               form="auth-form"
               disabled={loading}
-              className="w-full bg-gradient-to-r from-orange-600 via-amber-500 to-red-600 hover:from-orange-500 hover:to-red-500 text-white font-black py-3.5 rounded-2xl shadow-xl shadow-orange-600/30 transition active:scale-95 text-xs sm:text-sm min-h-[48px]"
+              className="w-full bg-gradient-to-r from-orange-600 to-amber-500 text-white font-bold py-3.5 rounded-xl shadow-md transition-opacity hover:opacity-95 active:opacity-90 text-xs sm:text-sm min-h-[48px]"
             >
               {loading ? 'Procesando...' : (tab === 'login' ? 'Ingresar a mi Cuenta' : 'Crear Cuenta y Continuar')}
             </button>
           </div>
-        </motion.div>
+        </div>
       </div>
-    </AnimatePresence>
   );
 }

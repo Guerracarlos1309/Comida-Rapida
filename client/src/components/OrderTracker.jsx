@@ -1,6 +1,4 @@
 import React, { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import confetti from 'canvas-confetti';
 import { CheckCircle2, Clock, ChefHat, Bike, PartyPopper, MessageSquare, MapPin, X, ExternalLink, Copy, Edit3, RefreshCw, BellRing } from 'lucide-react';
 import { useCurrency } from '../context/CurrencyContext';
 import { useTheme } from '../context/ThemeContext';
@@ -25,7 +23,6 @@ export default function OrderTracker({ order, onClose, onOrderSelect }) {
   useEffect(() => {
     if (!order) return;
     document.body.style.overflow = 'hidden';
-    confetti({ particleCount: 80, spread: 70, origin: { y: 0.6 } });
 
     return () => {
       document.body.style.overflow = '';
@@ -66,16 +63,12 @@ export default function OrderTracker({ order, onClose, onOrderSelect }) {
   const symbol = EXCHANGE_RATES[liveOrder.currency]?.symbol || '$';
 
   return (
-    <AnimatePresence>
-      <div className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/85 backdrop-blur-md overflow-hidden">
+      <div className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/75 overflow-hidden">
         {/* Backdrop click */}
         <div className="absolute inset-0" onClick={onClose} />
 
-        <motion.div
-          initial={{ opacity: 0, y: 60 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: 60 }}
-          className={`relative z-10 w-full sm:max-w-xl max-h-[92vh] sm:max-h-[85vh] flex flex-col rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden border transition-colors duration-300 ${
+        <div
+          className={`animate-soft-in relative z-10 w-full sm:max-w-xl max-h-[92vh] sm:max-h-[85vh] flex flex-col rounded-t-3xl sm:rounded-2xl shadow-xl overflow-hidden border transition-colors duration-200 ${
             isDark ? 'bg-black border-zinc-800 text-white' : 'bg-white border-zinc-200 text-zinc-900'
           }`}
         >
@@ -91,15 +84,15 @@ export default function OrderTracker({ order, onClose, onOrderSelect }) {
             </button>
 
             <div className="w-11 h-11 bg-emerald-500/10 border border-emerald-500/30 text-emerald-500 rounded-2xl flex items-center justify-center mx-auto mb-2">
-              <CheckCircle2 className="w-6 h-6 animate-bounce" />
+              <CheckCircle2 className="w-6 h-6" />
             </div>
             <h3 className={`text-xl sm:text-2xl font-black ${isDark ? 'text-white' : 'text-zinc-900'}`}>¡Pedido Registrado!</h3>
             <div className="flex items-center justify-center gap-2 mt-1">
-              <span className="text-xs text-orange-500 font-extrabold bg-orange-500/10 px-3 py-1 rounded-full border border-orange-500/30 inline-block">
+              <span className="text-xs text-orange-500 font-bold bg-orange-500/10 px-3 py-1 rounded-full border border-orange-500/30 inline-block">
                 Código: #{liveOrder.order_code}
               </span>
-              <span className="text-[10px] bg-emerald-500/20 text-emerald-500 border border-emerald-500/30 px-2 py-0.5 rounded-full font-black animate-pulse">
-                ⚡ EN VIVO
+              <span className="text-[10px] bg-emerald-500/15 text-emerald-500 border border-emerald-500/30 px-2 py-0.5 rounded-full font-bold">
+                En vivo
               </span>
             </div>
           </div>
@@ -276,7 +269,7 @@ export default function OrderTracker({ order, onClose, onOrderSelect }) {
           }`}>
             <button 
               onClick={onClose} 
-              className={`w-full font-black py-3 rounded-xl text-xs transition active:scale-95 min-h-[44px] ${
+              className={`w-full font-bold py-3 rounded-xl text-xs transition-opacity active:opacity-90 min-h-[44px] ${
                 isDark ? 'bg-zinc-800 hover:bg-zinc-700 text-white' : 'bg-zinc-200 hover:bg-zinc-300 text-zinc-900'
               }`}
             >
@@ -284,8 +277,7 @@ export default function OrderTracker({ order, onClose, onOrderSelect }) {
             </button>
           </div>
 
-        </motion.div>
+        </div>
       </div>
-    </AnimatePresence>
   );
 }

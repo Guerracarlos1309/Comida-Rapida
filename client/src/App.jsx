@@ -54,7 +54,6 @@ function MainApp() {
         })), url(${settings.custom_background_url})`,
         backgroundSize: "cover",
         backgroundPosition: "center",
-        backgroundAttachment: "fixed",
       }
     : {
         background: activePreset?.pageBackground,
@@ -106,7 +105,7 @@ function MainApp() {
           <div className="sm:hidden fixed bottom-4 left-4 right-4 z-40">
             <button
               onClick={() => setIsCartOpen(true)}
-              className="w-full bg-gradient-to-r from-orange-600 via-amber-500 to-red-600 text-white font-black py-3.5 px-5 rounded-2xl shadow-2xl shadow-orange-600/40 flex items-center justify-between transition active:scale-95 border border-orange-300/40 min-h-[48px]"
+              className="w-full bg-gradient-to-r from-orange-600 to-amber-500 text-white font-bold py-3.5 px-5 rounded-2xl shadow-lg flex items-center justify-between transition-opacity active:opacity-90 min-h-[48px]"
             >
               <div className="flex items-center gap-2">
                 <div className="w-7 h-7 bg-white text-orange-600 rounded-full font-black text-xs flex items-center justify-center shadow">

@@ -18,9 +18,9 @@ export default function Navbar({ viewMode, setViewMode }) {
 
   return (
     <header style={isDark
-        ? { backgroundColor: 'rgba(14,22,40,0.95)', borderColor: 'rgba(30,45,84,0.9)' }
-        : { backgroundColor: 'rgba(238,244,251,0.95)', borderColor: '#b8d0eb' }}
-      className={`sticky top-0 z-40 w-full backdrop-blur-md border-b transition-colors duration-300 ${
+        ? { backgroundColor: 'rgba(14,22,40,0.97)', borderColor: 'rgba(30,45,84,0.9)' }
+        : { backgroundColor: 'rgba(238,244,251,0.97)', borderColor: '#b8d0eb' }}
+      className={`sticky top-0 z-40 w-full border-b transition-colors duration-200 ${
         isDark ? 'text-white' : 'text-[#0a1628] shadow-sm'
       }`}>
       <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-2 overflow-hidden">
@@ -68,7 +68,7 @@ export default function Navbar({ viewMode, setViewMode }) {
           >
             {isDark ? (
               <>
-                <Sun className="w-4 h-4 text-amber-400 animate-spin-slow" />
+                <Sun className="w-4 h-4 text-amber-400" />
                 <span className="hidden lg:inline text-[11px] text-zinc-300">Modo Claro</span>
               </>
             ) : (
@@ -135,7 +135,7 @@ export default function Navbar({ viewMode, setViewMode }) {
             <ChefHat className={`w-4 h-4 ${viewMode === 'kitchen' ? 'text-black' : 'text-amber-500'}`} />
             <span className="hidden lg:inline">{viewMode === 'kitchen' ? 'Ver Menú' : 'Cocina / Admin'}</span>
             {pendingOrdersCount > 0 && (
-              <span className="px-1.5 py-0.5 rounded-full bg-red-600 text-white text-[10px] font-black animate-pulse shadow">
+              <span className="px-1.5 py-0.5 rounded-full bg-red-600 text-white text-[10px] font-black shadow">
                 {pendingOrdersCount}
               </span>
             )}
@@ -174,12 +174,12 @@ export default function Navbar({ viewMode, setViewMode }) {
           {/* Cart Button */}
           <button
             onClick={() => setIsCartOpen(true)}
-            className="relative bg-gradient-to-r from-orange-600 to-amber-500 hover:from-orange-500 hover:to-amber-400 text-white px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl sm:rounded-2xl shadow-lg shadow-orange-600/30 flex items-center gap-1.5 sm:gap-2 font-bold transition transform hover:scale-105 active:scale-95 flex-shrink-0"
+            className="relative bg-gradient-to-r from-orange-600 to-amber-500 text-white px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl sm:rounded-2xl shadow-sm flex items-center gap-1.5 sm:gap-2 font-bold transition-opacity hover:opacity-95 active:opacity-90 flex-shrink-0"
           >
             <ShoppingBag className="w-4 h-4" />
             <span className="text-xs hidden sm:inline">Pedido</span>
             {totalItemsCount > 0 && (
-              <span className="w-5 h-5 bg-white text-orange-600 rounded-full font-black text-[11px] flex items-center justify-center shadow-md animate-bounce">
+              <span className="w-5 h-5 bg-white text-orange-600 rounded-full font-black text-[11px] flex items-center justify-center shadow-sm">
                 {totalItemsCount}
               </span>
             )}
@@ -194,7 +194,7 @@ export default function Navbar({ viewMode, setViewMode }) {
           >
             {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             {pendingOrdersCount > 0 && !mobileMenuOpen && (
-              <span className="absolute -top-1 -right-1 w-3 h-3 rounded-full bg-red-600 animate-ping" />
+              <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-red-600" />
             )}
           </button>
         </div>

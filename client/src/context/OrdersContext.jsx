@@ -230,6 +230,7 @@ export const OrdersProvider = ({ children }) => {
     });
 
     const interval = setInterval(() => {
+      if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
       fetch('/api/orders')
         .then((res) => res.json())
         .then((data) => {
@@ -243,7 +244,7 @@ export const OrdersProvider = ({ children }) => {
           }
         })
         .catch(() => {});
-    }, 5000);
+    }, 20000);
 
     return () => {
       socket.disconnect();
